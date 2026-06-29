@@ -1,15 +1,13 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect } from 'react'
 
 export default function useCountUp(target, duration = 800, enabled = true) {
   const [value, setValue] = useState(0)
-  const firedRef = useRef(false)
 
   useEffect(() => {
-    if (!enabled || firedRef.current) return
-    firedRef.current = true
+    if (!enabled) return
 
     let startTime = null
-    const start = 0
+    let rafId
 
     const ease = (t) => 1 - Math.pow(1 - t, 3)
 
@@ -17,11 +15,12 @@ export default function useCountUp(target, duration = 800, enabled = true) {
       if (!startTime) startTime = timestamp
       const elapsed = timestamp - startTime
       const progress = Math.min(elapsed / duration, 1)
-      setValue(Math.round(start + (target - start) * ease(progress)))
-      if (progress < 1) requestAnimationFrame(tick)
+      setValue(Math.round(target * ease(progress)))
+      if (progress < 1) rafId = requestAnimationFrame(tick)
     }
 
-    requestAnimationFrame(tick)
+    rafId = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(rafId)
   }, [target, duration, enabled])
 
   return value

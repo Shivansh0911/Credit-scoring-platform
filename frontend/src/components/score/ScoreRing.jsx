@@ -22,18 +22,28 @@ function getDash(amount, start) {
 
 export default function ScoreRing({ score = 0, loading = false }) {
   const [displayScore, setDisplayScore] = useState(0)
+  const [showBand, setShowBand] = useState(false)
 
   useEffect(() => {
     if (loading) {
       setDisplayScore(0)
+      setShowBand(false)
       return
     }
+
+    setShowBand(false)
+
     const controls = animate(0, score, {
       duration: 1.4,
       ease: [0.16, 1, 0.3, 1],
       onUpdate: (v) => setDisplayScore(Math.round(v)),
+      onComplete: () => setShowBand(true),
     })
-    return () => controls.stop()
+
+    return () => {
+      controls.stop()
+      setShowBand(false)
+    }
   }, [score, loading])
 
   const totalFill = (displayScore / 1000) * arcLength
@@ -46,9 +56,9 @@ export default function ScoreRing({ score = 0, loading = false }) {
   const greenDash = getDash(greenFill, redLength + amberLength)
 
   const band =
-    score >= 750 ? 'GREEN' : score >= 500 ? 'AMBER' : score > 0 ? 'RED' : ''
+    displayScore >= 750 ? 'GREEN' : displayScore >= 500 ? 'AMBER' : displayScore > 0 ? 'RED' : ''
   const bandColor =
-    score >= 750 ? '#4A7C59' : score >= 500 ? '#B87333' : '#8B1A1A'
+    displayScore >= 750 ? '#4A7C59' : displayScore >= 500 ? '#B87333' : '#8B1A1A'
 
   const sharedCircleProps = {
     cx: CX,
@@ -68,7 +78,7 @@ export default function ScoreRing({ score = 0, loading = false }) {
         viewBox="0 0 260 260"
         className="overflow-visible"
       >
-        {/* Track */}
+        {/* Background track arc */}
         <circle
           {...sharedCircleProps}
           stroke="#2A2A4A"
@@ -77,6 +87,7 @@ export default function ScoreRing({ score = 0, loading = false }) {
         />
 
         {loading ? (
+          /* Spinner: a small vermillion arc rotating around the full track */
           <circle
             {...sharedCircleProps}
             stroke="#C1440E"
@@ -84,7 +95,7 @@ export default function ScoreRing({ score = 0, loading = false }) {
             strokeDashoffset={0}
             style={{
               ...sharedCircleProps.style,
-              animation: 'spin 1.2s linear infinite',
+              animation: 'dhanmitr-spin 1.2s linear infinite',
             }}
           />
         ) : (
@@ -110,37 +121,42 @@ export default function ScoreRing({ score = 0, loading = false }) {
           </>
         )}
 
-        {/* Score number */}
+        {/* Score number — always visible when not loading */}
         {!loading && (
-          <>
-            <text
-              x={CX}
-              y={CY + 16}
-              textAnchor="middle"
-              fontFamily='"DM Serif Display", serif'
-              fontSize="72"
-              fill="#E8E0D0"
-              letterSpacing="-2"
-            >
-              {displayScore}
-            </text>
-            {displayScore > 0 && (
-              <text
-                x={CX}
-                y={CY + 46}
-                textAnchor="middle"
-                fontFamily='"IBM Plex Sans", sans-serif'
-                fontWeight="600"
-                fontSize="11"
-                fill={bandColor}
-                letterSpacing="4"
-              >
-                {band}
-              </text>
-            )}
-          </>
+          <text
+            x={CX}
+            y={CY + 20}
+            textAnchor="middle"
+            fontFamily='"DM Serif Display", serif'
+            fontSize="72"
+            fill="#E8E0D0"
+            letterSpacing="-2"
+          >
+            {displayScore}
+          </text>
         )}
 
+        {/* Band label — fades in only when animation completes (per spec §1) */}
+        {!loading && band && (
+          <text
+            x={CX}
+            y={CY + 50}
+            textAnchor="middle"
+            fontFamily='"IBM Plex Sans", sans-serif'
+            fontWeight="600"
+            fontSize="11"
+            fill={bandColor}
+            letterSpacing="4"
+            style={{
+              opacity: showBand ? 1 : 0,
+              transition: 'opacity 200ms ease-out',
+            }}
+          >
+            {band}
+          </text>
+        )}
+
+        {/* Loading state: dots */}
         {loading && (
           <text
             x={CX}
@@ -157,9 +173,9 @@ export default function ScoreRing({ score = 0, loading = false }) {
       </svg>
 
       <style>{`
-        @keyframes spin {
-          from { transform: rotate(${ROTATION}deg); }
-          to { transform: rotate(${ROTATION + 360}deg); }
+        @keyframes dhanmitr-spin {
+          from { transform: rotate(${ROTATION}deg); transform-origin: ${CX}px ${CY}px; }
+          to   { transform: rotate(${ROTATION + 360}deg); transform-origin: ${CX}px ${CY}px; }
         }
       `}</style>
     </div>

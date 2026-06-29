@@ -47,6 +47,9 @@ class ApplicantSummary(BaseModel):
     name: str
     composite_score: int
     risk_band: str
+    employment_type: Optional[str] = None
+    loan_amount: Optional[float] = None
+    loan_purpose: Optional[str] = None
     created_at: datetime
 
     model_config = {"from_attributes": True}
@@ -60,15 +63,14 @@ class ApplicantDetail(ApplicantSummary):
     mobile_bill_payments: int
     utility_payments: int
     rent_payments: int
-    employment_type: str
     years_employed: float
-    loan_amount: float
-    loan_purpose: str
     monthly_income: float
     existing_loans_count: int
     income_estimate: float
     recommendation: str
     feature_importances: list[FeatureImportance]
+
+    model_config = {"from_attributes": True}
 
 
 class DashboardStats(BaseModel):

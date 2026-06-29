@@ -4,8 +4,6 @@ import StatCard from '../components/dashboard/StatCard'
 import ScoreDistributionChart from '../components/dashboard/ScoreDistributionChart'
 import RecentScoresTable from '../components/dashboard/RecentScoresTable'
 import { getDashboardStats, listApplicants } from '../api/client'
-import useStore from '../store/useStore'
-
 export default function Dashboard() {
   const [stats, setStats] = useState(null)
   const [applicants, setApplicants] = useState([])

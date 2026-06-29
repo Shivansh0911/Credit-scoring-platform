@@ -1,5 +1,5 @@
 import asyncio
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 from ..database import get_db
 from ..schemas.applicant import ApplicantInput, ScoringResult
@@ -14,13 +14,6 @@ async def score(data: ApplicantInput, db: Session = Depends(get_db)):
     await asyncio.sleep(1.5)
 
     result = score_applicant(data)
-
-    existing = db.query(Applicant).filter(Applicant.name == data.name).first()
-    if existing:
-        raise HTTPException(
-            status_code=409,
-            detail=f"Applicant '{data.name}' already scored. Use a different name or check history.",
-        )
 
     record = Applicant(
         applicant_id=result["applicant_id"],
